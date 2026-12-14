@@ -37,7 +37,8 @@ class UserWishSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "source_template", "created_at", "updated_at"]
+        extra_kwargs = {"progress_percentage": {"max_value": 100}}
 
 
 class UserWishCreateSerializer(serializers.ModelSerializer):
@@ -103,7 +104,12 @@ class UserWishCreateSerializer(serializers.ModelSerializer):
                 category=template.category,
                 title=template.title,
                 description=template.description,
-                estimated_budget=template.estimated_budget_max,
+                estimated_budget=validated_data.get(
+                    "estimated_budget", template.estimated_budget_max
+                ),
+                target_date=validated_data.get("target_date"),
+                priority=validated_data.get("priority", False),
+                is_public=validated_data.get("is_public", False),
                 cover_image=template.cover_image if template.cover_image else None,
             )
         else:

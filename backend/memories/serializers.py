@@ -67,6 +67,12 @@ class MemoryCreateUpdateSerializer(serializers.ModelSerializer):
             "is_public",
         ]
         read_only_fields = ["id"]
+        extra_kwargs = {"rating": {"min_value": 1, "max_value": 5}}
+
+    def update(self, instance, validated_data):
+        # A memory can never be moved to another wish (which may not be yours).
+        validated_data.pop("wish_id", None)
+        return super().update(instance, validated_data)
 
     def create(self, validated_data):
         from wishes.models import UserWish

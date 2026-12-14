@@ -14,6 +14,21 @@ interface Profile {
   full_name: string;
 }
 
+interface Wish {
+  id: string;
+  title: string;
+  status: string;
+  progress_percentage: number;
+  category: { name: string } | null;
+}
+
+interface Template {
+  id: string;
+  title: string;
+}
+
+const CARD = { background: "var(--nebula-surface-2)" };
+
 const SOFT_BG = {
   background:
     "radial-gradient(140% 90% at 15% 0%, rgba(224, 64, 158, 0.16) 0%, transparent 55%), " +
@@ -27,9 +42,12 @@ export default function DashboardPage() {
   const params = useParams();
   const locale = params.locale as string;
   const t = useTranslations("dashboard");
+  const tStatus = useTranslations("wishStatus");
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [wishes, setWishes] = useState<Wish[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -38,10 +56,20 @@ export default function DashboardPage() {
       return;
     }
 
+    const headers = { Authorization: `Bearer ${token}` };
+
+    // A failure here only leaves these cards empty.
     api
-      .get("/profiles/me/", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      .get("/wishes/", { headers })
+      .then((res) => setWishes(res.data))
+      .catch(() => {});
+    api
+      .get("/wish-templates/", { headers })
+      .then((res) => setTemplates(res.data.slice(0, 3)))
+      .catch(() => {});
+
+    api
+      .get("/profiles/me/", { headers })
       .then((res) => {
         if (!res.data.onboarding_completed) {
           router.push(`/${locale}/onboarding`);
@@ -66,6 +94,13 @@ export default function DashboardPage() {
 
   const displayName = profile?.full_name || profile?.username || "there";
 
+  const active = wishes.filter((w) => w.status === "in_progress");
+  const completed = wishes.filter((w) => w.status === "completed").length;
+  const featured = active[0];
+  const others = wishes
+    .filter((w) => w !== featured && w.status !== "completed")
+    .slice(0, 2);
+
   return (
     <div className="min-h-screen relative" style={SOFT_BG}>
       <Stars count={10} className="opacity-40" />
@@ -85,62 +120,58 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-2 space-y-4">
-            <div
-              className="rounded-2xl p-5 border border-nebula-line"
-              style={{ background: "var(--nebula-surface-2)" }}
-            >
-              <p className="text-xs text-nebula-magenta font-semibold mb-1">
-                {t("inProgressTravel")}
-              </p>
-              <p className="text-lg font-semibold text-nebula-ink">
-                Trek to Everest Base Camp
-              </p>
-              <p className="text-sm text-nebula-ink-soft mt-2">
-                {t("budgetFriendlyPlan")}
-              </p>
-              <div className="h-1.5 bg-white/10 rounded-full mt-3 overflow-hidden">
-                <div
-                  className="h-full w-[68%] rounded-full"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, var(--nebula-magenta), var(--nebula-orange))",
-                  }}
-                />
-              </div>
-            </div>
+            {featured && (
+              <a
+                href={`/${locale}/bucket-list/${featured.id}`}
+                className="block rounded-2xl p-5 border border-nebula-line"
+                style={CARD}
+              >
+                <p className="text-xs text-nebula-magenta font-semibold mb-1">
+                  {tStatus("in_progress")}
+                  {featured.category ? ` · ${featured.category.name}` : ""}
+                </p>
+                <p className="text-lg font-semibold text-nebula-ink">
+                  {featured.title}
+                </p>
+                <p className="text-sm text-nebula-ink-soft mt-2">
+                  {featured.progress_percentage}%
+                </p>
+                <div className="h-1.5 bg-white/10 rounded-full mt-3 overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${featured.progress_percentage}%`,
+                      background:
+                        "linear-gradient(90deg, var(--nebula-magenta), var(--nebula-orange))",
+                    }}
+                  />
+                </div>
+              </a>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
-              <div
-                className="rounded-2xl p-4 border border-nebula-line"
-                style={{ background: "var(--nebula-surface-2)" }}
-              >
-                <p className="text-sm font-medium text-nebula-ink">
-                  Learn Spanish
-                </p>
-                <p
-                  className="text-xs mt-0.5 font-medium"
-                  style={{ color: "var(--nebula-orange)" }}
+              {others.map((wish) => (
+                <a
+                  key={wish.id}
+                  href={`/${locale}/bucket-list/${wish.id}`}
+                  className="rounded-2xl p-4 border border-nebula-line"
+                  style={CARD}
                 >
-                  {t("idea")}
-                </p>
-              </div>
-              <div
-                className="rounded-2xl p-4 border border-nebula-line"
-                style={{ background: "var(--nebula-surface-2)" }}
-              >
-                <p className="text-sm font-medium text-nebula-ink">
-                  Cherry blossoms, Japan
-                </p>
-                <p
-                  className="text-xs mt-0.5 font-medium"
-                  style={{ color: "var(--nebula-blue)" }}
-                >
-                  {t("saved")}
-                </p>
-              </div>
+                  <p className="text-sm font-medium text-nebula-ink">
+                    {wish.title}
+                  </p>
+                  <p
+                    className="text-xs mt-0.5 font-medium"
+                    style={{ color: "var(--nebula-orange)" }}
+                  >
+                    {tStatus(wish.status)}
+                  </p>
+                </a>
+              ))}
             </div>
 
             <Button
+              onClick={() => router.push(`/${locale}/bucket-list`)}
               className="w-full rounded-xl py-5 text-sm font-bold border-0 text-[#1A0E24]"
               style={{
                 background:
@@ -153,10 +184,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-4">
-            <div
-              className="rounded-2xl p-4 border border-nebula-line"
-              style={{ background: "var(--nebula-surface-2)" }}
-            >
+            <div className="rounded-2xl p-4 border border-nebula-line" style={CARD}>
               <p className="text-xs text-nebula-ink-soft mb-3 font-semibold">
                 {t("yourProgress")}
               </p>
@@ -167,34 +195,34 @@ export default function DashboardPage() {
                 <span className="text-nebula-ink-soft underline decoration-dotted">
                   {t("bucketList")}
                 </span>
-                <span className="font-semibold text-nebula-ink">14</span>
+                <span className="font-semibold text-nebula-ink">{wishes.length}</span>
               </a>
               <div className="flex justify-between text-sm mb-2">
-                <span className="text-nebula-ink-soft">
-                  {t("inProgress")}
-                </span>
-                <span className="font-semibold text-nebula-ink">3</span>
+                <span className="text-nebula-ink-soft">{t("inProgress")}</span>
+                <span className="font-semibold text-nebula-ink">{active.length}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-nebula-ink-soft">{t("completed")}</span>
-                <span className="font-semibold text-nebula-ink">7</span>
+                <span className="font-semibold text-nebula-ink">{completed}</span>
               </div>
             </div>
 
-            <div
-              className="rounded-2xl p-4 border border-nebula-line"
-              style={{ background: "var(--nebula-surface-2)" }}
-            >
+            <div className="rounded-2xl p-4 border border-nebula-line" style={CARD}>
               <p className="text-xs text-nebula-ink-soft mb-3 font-semibold">
                 {t("recommendedForYou")}
               </p>
-              <p className="text-sm mb-1.5 text-nebula-ink">
-                🏃 Run a marathon
-              </p>
-              <p className="text-sm mb-1.5 text-nebula-ink">
-                👨‍🍳 Cooking class
-              </p>
-              <p className="text-sm text-nebula-ink">📷 Photography basics</p>
+              {templates.map((template) => (
+                <a
+                  key={template.id}
+                  href={`/${locale}/explore`}
+                  className="block text-sm mb-1.5 text-nebula-ink"
+                >
+                  {template.title}
+                </a>
+              ))}
+              {templates.length === 0 && (
+                <p className="text-sm text-nebula-ink-soft">—</p>
+              )}
             </div>
           </div>
         </div>

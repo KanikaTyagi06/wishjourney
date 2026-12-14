@@ -2,6 +2,15 @@ from django.conf import settings
 from django.core.mail import send_mail
 
 
+def _print_link_in_development(label, link):
+    """
+    The console email backend encodes long lines, which breaks links when
+    they are copied. In development, also print the link on its own line.
+    """
+    if settings.DEBUG:
+        print(f"\n{label}: {link}\n", flush=True)
+
+
 def send_verification_email(user):
     """
     Sends an email containing a verification link. In development,
@@ -29,6 +38,8 @@ def send_verification_email(user):
         [user.email],
         fail_silently=False,
     )
+    _print_link_in_development("VERIFY LINK", verification_link)
+
 
 def send_password_reset_email(user):
     """
@@ -56,3 +67,4 @@ def send_password_reset_email(user):
         [user.email],
         fail_silently=False,
     )
+    _print_link_in_development("RESET LINK", reset_link)

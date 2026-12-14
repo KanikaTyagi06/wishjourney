@@ -1,5 +1,6 @@
 "use client";
 
+import WishCoverUpload from "@/components/wishes/WishCoverUpload";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -205,7 +206,7 @@ export default function BucketListPage() {
             {showForm ? t("cancel") : t("addWish")}
           </Button>
         </div>
-
+        
         {showForm && (
           <form
             onSubmit={handleAddWish}

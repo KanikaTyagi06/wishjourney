@@ -139,6 +139,15 @@ class GoogleAuthSerializer(serializers.Serializer):
             user.set_unusable_password()
             user.save()
             created = True
+        elif not user.is_email_verified and not user.is_active:
+            # Someone registered this email but never proved they own it.
+            # Google just proved it, so drop the unverified password.
+            user.set_unusable_password()
+            user.is_active = True
+            user.is_email_verified = True
+            user.save()
+        elif not user.is_active:
+            raise serializers.ValidationError({"detail": "This account is disabled."})
 
         return user, created
 

@@ -66,8 +66,8 @@ export default function PlanView({ plan, locale, onToggle }: PlanViewProps) {
           <h2 className="font-heading text-lg font-bold text-nebula-ink mr-auto">
             {t("planTitle")}
           </h2>
-          <Tag tone={plan.provider === "anthropic" ? "magenta" : "blue"}>
-            {plan.provider === "anthropic" ? t("providerAi") : t("providerMock")}
+          <Tag tone={plan.provider !== "mock" ? "magenta" : "blue"}>
+            {plan.provider !== "mock" ? t("providerAi") : t("providerMock")}
           </Tag>
           <span
             className="text-[10px] font-bold px-2.5 py-1 rounded-full"
