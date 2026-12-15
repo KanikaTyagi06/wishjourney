@@ -25,7 +25,9 @@
     "createAccount": "Create account",
     "creatingAccount": "Creating account...",
     "alreadyHaveAccount": "Already have an account?",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "checkEmailTitle": "Check your email",
+    "checkEmailText": "We sent a verification link to {email}. Click it to activate your account, then log in. If you can’t find it, check your spam folder."
   },
   "verifyEmail": {
     "verifyingTitle": "Verifying your email",
