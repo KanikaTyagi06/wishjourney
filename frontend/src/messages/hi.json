@@ -25,7 +25,9 @@
     "createAccount": "खाता बनाएं",
     "creatingAccount": "खाता बनाया जा रहा है...",
     "alreadyHaveAccount": "पहले से खाता है?",
-    "logIn": "लॉग इन करें"
+    "logIn": "लॉग इन करें",
+     "checkEmailTitle": "अपना ईमेल देखें",
+    "checkEmailText": "हमने {email} पर एक सत्यापन लिंक भेजा है। खाता सक्रिय करने के लिए उस पर क्लिक करें, फिर लॉग इन करें। न मिले तो स्पैम फ़ोल्डर देखें।"
   },
   "verifyEmail": {
     "verifyingTitle": "ईमेल सत्यापित हो रहा है",

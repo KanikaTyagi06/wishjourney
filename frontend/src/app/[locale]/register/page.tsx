@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import WishJourneyMark from "@/components/WishJourneyMark";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const params = useParams();
   const locale = params.locale as string;
   const t = useTranslations("register");
@@ -23,6 +22,7 @@ export default function RegisterPage() {
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,7 +37,7 @@ export default function RegisterPage() {
         password_confirm: passwordConfirm,
       });
 
-      router.push(`/${locale}/login`);
+      setDone(true);
     } catch (err: any) {
       const data = err.response?.data;
       const firstError =
@@ -71,6 +71,23 @@ export default function RegisterPage() {
           <WishJourneyMark className="w-8 h-8" />
         </div>
 
+        {done ? (
+          <div className="rounded-2xl border border-nebula-line p-6 mb-6">
+            <h1 className="font-heading text-2xl font-bold mb-3 text-nebula-ink">
+              {t("checkEmailTitle")}
+            </h1>
+            <p className="text-sm text-nebula-ink-soft">
+              {t("checkEmailText", { email })}
+            </p>
+            <a
+              href={`/${locale}/login`}
+              className="inline-block mt-5 text-nebula-magenta font-medium hover:underline"
+            >
+              {t("logIn")}
+            </a>
+          </div>
+        ) : (
+          <>
         <h1 className="font-heading text-2xl font-bold mb-1 text-nebula-ink">
           {t("title")}
         </h1>
@@ -159,6 +176,8 @@ export default function RegisterPage() {
             {t("logIn")}
           </a>
         </p>
+          </>
+        )}
       </div>
     </main>
   );

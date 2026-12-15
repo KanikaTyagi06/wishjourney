@@ -18,6 +18,7 @@ declare global {
 }
 
 const GOOGLE_CLIENT_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??
   "789037311239-euq7lde21bkmnlnbmjp08kimckrrg9vk.apps.googleusercontent.com";
 
 export default function LoginPage() {

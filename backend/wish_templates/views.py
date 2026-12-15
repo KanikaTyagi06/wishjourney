@@ -51,7 +51,11 @@ class WishTemplateDetailView(generics.RetrieveUpdateDestroyAPIView):
     DELETE /api/v1/wish-templates/<id>/   -> staff/admin only, delete
     """
 
-    queryset = WishTemplate.objects.all()
+    def get_queryset(self):
+        if self.request.user.is_staff:
+            return WishTemplate.objects.all()
+        return WishTemplate.objects.filter(is_published=True)
+
     permission_classes = [IsAdminOrReadOnly]
 
     def get_serializer_class(self):

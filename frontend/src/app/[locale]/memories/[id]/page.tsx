@@ -5,7 +5,6 @@ import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getAccessToken } from "@/lib/auth";
 import { api } from "@/lib/api";
-import axios from "axios";
 import AppNavbar from "@/components/AppNavbar";
 import Stars from "@/components/Stars";
 import { Button } from "@/components/ui/button";
@@ -107,10 +106,10 @@ export default function MemoryDetailPage() {
     try {
       const formData = new FormData();
       formData.append("image", file);
-      await axios.post(
-        `http://127.0.0.1:8000/api/v1/memories/${memoryId}/photos/`,
+      await api.post(
+        `/memories/${memoryId}/photos/`,
         formData,
-        { headers: { Authorization: `Bearer ${getAccessToken()}` } }
+        { headers: { Authorization: `Bearer ${getAccessToken()}`, "Content-Type": "multipart/form-data" } }
       );
       await loadMemory();
     } catch {
@@ -123,8 +122,8 @@ export default function MemoryDetailPage() {
 
   async function handlePhotoDelete(photoId: string) {
     try {
-      await axios.delete(
-        `http://127.0.0.1:8000/api/v1/memories/photos/${photoId}/`,
+      await api.delete(
+        `/memories/photos/${photoId}/`,
         { headers: { Authorization: `Bearer ${getAccessToken()}` } }
       );
       await loadMemory();

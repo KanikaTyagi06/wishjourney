@@ -8,6 +8,7 @@ from .models import User
 import uuid
 from datetime import timedelta
 
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from .serializers import ForgotPasswordSerializer, ResetPasswordSerializer
@@ -111,10 +112,11 @@ class VerifyEmailView(APIView):
 
         try:
             user = User.objects.get(email_verification_token=token)
-        except (User.DoesNotExist, ValueError):
+        except (User.DoesNotExist, ValueError, ValidationError):
             return Response({"detail": "Invalid or expired verification link."}, status=400)
 
-        if user.is_active:
+        # Checking is_email_verified stops a banned user re-activating themselves.
+        if user.is_email_verified:
             return Response({"message": "Email already verified."}, status=200)
 
         user.is_active = True
@@ -172,7 +174,7 @@ class ResetPasswordView(APIView):
 
         try:
             user = User.objects.get(password_reset_token=token)
-        except (User.DoesNotExist, ValueError):
+        except (User.DoesNotExist, ValueError, ValidationError):
             return Response({"detail": "Invalid or expired reset link."}, status=400)
 
         if not user.password_reset_requested_at:
@@ -183,6 +185,10 @@ class ResetPasswordView(APIView):
             return Response({"detail": "This reset link has expired. Please request a new one."}, status=400)
 
         user.set_password(new_password)
+        # Using the emailed link also proves the address belongs to them.
+        if not user.is_email_verified:
+            user.is_email_verified = True
+            user.is_active = True
         user.password_reset_token = uuid.uuid4()  # invalidate the used token
         user.password_reset_requested_at = None
         user.save()

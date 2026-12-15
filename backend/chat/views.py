@@ -182,7 +182,10 @@ class ThreadView(APIView):
         after = request.query_params.get("after")
 
         if after:
-            after_time = parse_datetime(after)
+            try:
+                after_time = parse_datetime(after)
+            except ValueError:
+                after_time = None
             if after_time is None:
                 return error_response(
                     "`after` must be an ISO date-time.",

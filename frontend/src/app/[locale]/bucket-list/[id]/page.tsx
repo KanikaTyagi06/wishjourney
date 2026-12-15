@@ -1,5 +1,5 @@
 "use client";
-
+import WishCoverUpload from "@/components/wishes/WishCoverUpload";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -288,7 +288,7 @@ export default function WishDetailPage() {
             <span className="text-nebula-ink-soft">→</span>
           </a>
         )}
-
+                  <WishCoverUpload wishId={wishId} />
         <form
           onSubmit={handleSave}
           className="rounded-2xl p-5 border border-nebula-line mt-4 space-y-4"

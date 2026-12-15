@@ -5,7 +5,6 @@ import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getAccessToken } from "@/lib/auth";
 import { api } from "@/lib/api";
-import axios from "axios";
 import AppNavbar from "@/components/AppNavbar";
 import Stars from "@/components/Stars";
 import { Button } from "@/components/ui/button";
@@ -199,10 +198,10 @@ export default function AdminWishTemplatesPage() {
     try {
       const formData = new FormData();
       formData.append("cover_image", file);
-      const res = await axios.patch(
-        `http://127.0.0.1:8000/api/v1/wish-templates/${editingId}/`,
+      const res = await api.patch(
+        `/wish-templates/${editingId}/`,
         formData,
-        { headers: { Authorization: `Bearer ${getAccessToken()}` } }
+        { headers: { Authorization: `Bearer ${getAccessToken()}`, "Content-Type": "multipart/form-data" } }
       );
       setCurrentCoverImage(res.data.cover_image);
       loadData();

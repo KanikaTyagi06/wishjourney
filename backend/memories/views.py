@@ -146,16 +146,14 @@ class MemoryPhotoUploadView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        photo = MemoryPhoto.objects.create(
-            memory=memory,
-            image=image,
-            caption=request.data.get("caption", ""),
-            order=memory.photos.count(),
+        # The serializer rejects anything that is not a real image.
+        serializer = MemoryPhotoSerializer(
+            data={"image": image, "caption": request.data.get("caption", "")},
+            context={"request": request},
         )
-        return Response(
-            MemoryPhotoSerializer(photo, context={"request": request}).data,
-            status=status.HTTP_201_CREATED,
-        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(memory=memory, order=memory.photos.count())
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class MemoryPhotoDeleteView(APIView):
